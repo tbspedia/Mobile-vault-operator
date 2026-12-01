@@ -12,11 +12,11 @@ All notable changes to Vault Operator are documented here. Format follows
 ### Changed
 
 - **Rebranded to Tbpedia Mobile Vault Operator.** The plugin now reports the
-  name `Tbpedia Mobile Vault Operator` and the id `Tbpedia-vault-operator`, so
+  name `Tbpedia Mobile Vault Operator` and the id `tbpedia-vault-operator`, so
   that is what Obsidian shows in Settings and in Community Plugins. The id
   change is breaking for existing installs: Obsidian finds a plugin by its
   folder name, so `.obsidian/plugins/vault-operator/` has to become
-  `.obsidian/plugins/Tbpedia-vault-operator/`. Move the whole folder
+  `.obsidian/plugins/tbpedia-vault-operator/`. Move the whole folder
   (`main.js`, `manifest.json`, `styles.css`, `data.json`) and the settings and
   API keys survive; installing fresh into a new folder starts with empty
   settings. Disable the old copy first, or Obsidian will load both.

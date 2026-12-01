@@ -167,15 +167,15 @@ jobs:
 
             ### Install
             1. Download `main.js`, `manifest.json` and `styles.css`.
-            2. Put them in `<vault>/.obsidian/plugins/Tbpedia-vault-operator/`.
+            2. Put them in `<vault>/.obsidian/plugins/tbpedia-vault-operator/`.
             3. Enable "Tbpedia Mobile Vault Operator" in
                Settings → Community plugins.
 
             ### Upgrading from 1.0.3 or earlier
             The plugin id changed from `vault-operator` to
-            `Tbpedia-vault-operator`, and Obsidian locates a plugin by its
+            `tbpedia-vault-operator`, and Obsidian locates a plugin by its
             folder name. Rename `.obsidian/plugins/vault-operator/` to
-            `.obsidian/plugins/Tbpedia-vault-operator/` and keep `data.json` —
+            `.obsidian/plugins/tbpedia-vault-operator/` and keep `data.json` —
             it holds your settings and API keys. Disable the old copy first,
             otherwise Obsidian loads both.
 
