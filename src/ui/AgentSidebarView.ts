@@ -81,7 +81,7 @@ import { loadableSkills } from '../core/context/SkillsManager';
 import { stampProvenance } from '../core/governance/permissionInventory';
 import { allowHost, hostKeyOf } from '../core/governance/webHostGrants';
 import { MAX_SANDBOX_SCRIPT_GRANTS } from '../core/governance/sandboxScriptGrant';
-import { enabledSelfAuthoredNames } from '../core/skills/skillToggleGate';
+import { enabledSelfAuthoredNames, isSkillEnabled } from '../core/skills/skillToggleGate';
 import { TaskMonitor, COST_LINE_CLASS } from './sidebar/TaskMonitor';
 import { CondensationFeedback } from './sidebar/CondensationFeedback';
 import { SuggestionBanner } from './sidebar/SuggestionBanner';
@@ -2506,9 +2506,18 @@ export class AgentSidebarView extends ItemView {
         const BATCH_THRESHOLD = 10;
 
         if (count >= BATCH_THRESHOLD) {
+            // Name the batch skill only when it is actually on. Bundled skills
+            // ship switched off, and a dangling "follow the vault-health-batch
+            // skill" would send the model into invoke_skill just to be told the
+            // skill is off mid-repair.
+            const batchSkill = this.plugin.selfAuthoredSkillLoader?.getSkill('vault-health-batch');
+            const batchHint = batchSkill && isSkillEnabled(
+                this.plugin.settings.manualSkillToggles,
+                { filePath: batchSkill.filePath, name: batchSkill.name, source: batchSkill.source },
+            ) ? ' Follow the vault-health-batch skill.' : '';
             this.sendProgrammaticMessage(
                 `Vault health: ${count} findings. Run vault_health_check, then work through ` +
-                `findings autonomously in batches. Follow the vault-health-batch skill. ` +
+                `findings autonomously in batches.${batchHint} ` +
                 `Ask me only for real decisions, not for each fix.`,
             );
         } else {

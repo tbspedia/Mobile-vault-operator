@@ -2,8 +2,9 @@
  * Skill Directory Section (ADR-116, FEAT-24-09)
  *
  * Renders the **stable** SKILLS directory: name + description (and inventory
- * lines for self-authored skills) of every installed skill. The directory
- * lives in the cached system-prompt prefix above the CACHE_BREAKPOINT_MARKER,
+ * lines for self-authored skills) of every skill that is switched on. Bundled
+ * skills ship switched off, so they are absent until the user enables them.
+ * The directory lives in the cached system-prompt prefix above the CACHE_BREAKPOINT_MARKER,
  * so it does not invalidate the KV cache between turns.
  *
  * Replaces the previous per-message ACTIVE-SKILLS injection (see ADR-116
@@ -33,7 +34,7 @@ export function getSkillDirectorySection(directory?: string): string {
         'SKILLS',
         '',
         'Skills are step-by-step workflows for specific task types. The directory below',
-        'lists every installed skill (name + what it is for, plus its sidecars when present).',
+        'lists every skill that is switched on (name + what it is for, plus sidecars).',
         'When the current task matches a skill\'s purpose, call read_skill({ name: "<name>" })',
         'to load its full instructions as a tool result, then follow that workflow step by',
         'step -- it OVERRIDES default tool selection and general guidelines. If a skill says',

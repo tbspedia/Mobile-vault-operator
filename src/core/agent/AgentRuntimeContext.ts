@@ -123,7 +123,7 @@ export async function buildAgentRuntimeContext(
 /** Mirrors AgentSidebarView.buildSkillDirectory (sidebar:1268-1293). */
 async function buildSkillDirectory(plugin: ObsidianAgentPlugin): Promise<string | undefined> {
     const skillsManager = (plugin as unknown as { skillsManager?: { discoverSkills: () => Promise<Array<{ name: string; description: string; path: string; invalidReason?: string }>> } }).skillsManager;
-    const selfLoader = (plugin as unknown as { selfAuthoredSkillLoader?: { getMetadataSummary?: (allowed?: ReadonlySet<string>) => string; getAllSkills?: () => Array<{ name: string; filePath?: string }> } }).selfAuthoredSkillLoader;
+    const selfLoader = (plugin as unknown as { selfAuthoredSkillLoader?: { getMetadataSummary?: (allowed?: ReadonlySet<string>) => string; getAllSkills?: () => Array<{ name: string; filePath?: string; source: string }> } }).selfAuthoredSkillLoader;
 
     const toggles = (plugin.settings as { manualSkillToggles?: Record<string, boolean> }).manualSkillToggles ?? {};
     // FIX-29-05-03: mirror the sidebar -- skills that fail hard validation do

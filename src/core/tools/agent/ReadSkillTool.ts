@@ -81,9 +81,9 @@ export class ReadSkillTool extends BaseTool<'read_skill'> {
         // how a switched-off skill would still get followed.
         const toggles = this.plugin.settings.manualSkillToggles;
         const disabledSelf = this.skillLoader?.getSkill(rawName);
-        if (disabledSelf && !isSkillEnabled(toggles, { filePath: disabledSelf.filePath, name: disabledSelf.name })) {
+        if (disabledSelf && !isSkillEnabled(toggles, { filePath: disabledSelf.filePath, name: disabledSelf.name, source: disabledSelf.source })) {
             callbacks.pushToolResult(this.formatError(new Error(
-                `Skill "${sanitizeDirectoryEntry(rawName, 80)}" is switched off in settings.`,
+                `Skill "${sanitizeDirectoryEntry(rawName, 80)}" is not enabled (Settings > Skills).`,
             )));
             return;
         }

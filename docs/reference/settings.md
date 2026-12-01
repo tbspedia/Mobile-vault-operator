@@ -254,7 +254,7 @@ Persistent instruction sets matched by keywords. Like mini-manuals the agent fol
 
 | Setting | What it does | Default | Source |
 |---------|--------------|---------|--------|
-| Skill list | All skills with name, trigger pattern, and body | Built-in bundled skills | `settings.skills` and `bundled-skills/` |
+| Skill list | All skills with name, trigger pattern, and body | Bundled skills installed but switched off; your own skills on | `settings.skills` and `bundled-skills/` |
 | Skill registry | Browse and install skills on demand (including `skill-creator`) | n/a | `SkillRegistryModal.ts` |
 | Add skill | Create a new skill | n/a | `SkillsTab.ts` |
 

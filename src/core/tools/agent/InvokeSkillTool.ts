@@ -188,9 +188,9 @@ export class InvokeSkillTool extends BaseTool<'invoke_skill'> {
         // remembered a skill name from an earlier turn could still start a skill
         // the user had switched off. Check before the provenance gate: a
         // switched-off skill must not even raise an approval prompt.
-        if (skill && !isSkillEnabled(this.plugin.settings.manualSkillToggles, { filePath: skill.filePath, name: skill.name })) {
+        if (skill && !isSkillEnabled(this.plugin.settings.manualSkillToggles, { filePath: skill.filePath, name: skill.name, source: skill.source })) {
             callbacks.pushToolResult(this.formatError(new Error(
-                `Skill "${sanitizeDirectoryEntry(skillName, 80)}" is switched off in settings and cannot be started.`,
+                `Skill "${sanitizeDirectoryEntry(skillName, 80)}" is not enabled (Settings > Skills) and cannot be started.`,
             )));
             return;
         }

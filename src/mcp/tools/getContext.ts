@@ -10,6 +10,7 @@ import type { McpToolResult } from '../types';
 import { AGENT_INTERNAL_TOOLS } from '../toolDefinitions';
 import { resolveExternalSourceInterface } from '../../core/memory/SourceInterface';
 import { loadableSkills } from '../../core/context/SkillsManager';
+import { isSkillEnabled } from '../../core/skills/skillToggleGate';
 import { sanitizeDirectoryEntry } from '../../core/tools/BaseTool';
 import { SKILL_DESCRIPTION_PROMPT_CAP } from '../../core/skills/descriptionCaps';
 
@@ -91,7 +92,15 @@ export async function handleGetContext(
                 // FIX-29-05-03 / FIX-29-05-04: only skills that actually load,
                 // and sanitise the untrusted frontmatter before it reaches an
                 // external client's model context.
-                const skills = loadableSkills(await plugin.skillsManager.discoverSkills());
+                const skills = loadableSkills(await plugin.skillsManager.discoverSkills())
+                    // Bundled skills ship switched off (skillToggleGate), so
+                    // they must not show up in an external client's context
+                    // either -- the skill tools are not exposed over MCP anyway.
+                    .filter((s) => isSkillEnabled(plugin.settings.manualSkillToggles, {
+                        globalPath: s.path,
+                        name: s.name,
+                        source: s.source ?? 'user',
+                    }));
                 if (skills.length > 0) {
                     sections.push('--- Available Skills ---');
                     for (const s of skills) {

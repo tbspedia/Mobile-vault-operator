@@ -20,6 +20,7 @@ import { t } from '../../i18n';
 import { SkillRegistryModal } from './SkillRegistryModal';
 import { SkillRegistryClient } from '../../core/skills/SkillRegistryClient';
 import { resolveSkillFolder } from './skillFolderResolve';
+import { isSkillEnabled } from '../../core/skills/skillToggleGate';
 
 interface ElectronDialog {
     showOpenDialog(options: {
@@ -261,8 +262,25 @@ export class SkillsTab {
 
             for (const skill of unified) {
                 this.plugin.settings.manualSkillToggles ??= {};
-                const toggleKey = skill.globalPath ?? skill.selfAuthored?.filePath ?? skill.name;
-                const isActive = this.plugin.settings.manualSkillToggles[toggleKey] !== false;
+                // Bundled skills are keyed by name: they ship switched off, and
+                // the switch that turns one on must not depend on where its
+                // folder happens to live (that differs per vault and between
+                // the global and vault-local storage layouts). Everything else
+                // keeps the path key the tab has always written.
+                const isBuiltinSkill = skill.source === 'builtin' || skill.source === 'bundled';
+                const toggleKey = isBuiltinSkill
+                    ? skill.name
+                    : (skill.globalPath ?? skill.selfAuthored?.filePath ?? skill.name);
+                const identity = {
+                    globalPath: skill.globalPath,
+                    filePath: skill.selfAuthored?.filePath,
+                    name: skill.name,
+                    source: skill.source,
+                };
+                // Read through the gate instead of `!== false`: a bundled skill
+                // without an entry is off (see skillToggleGate), and the dot has
+                // to agree with what the agent actually sees.
+                const isActive = isSkillEnabled(this.plugin.settings.manualSkillToggles, identity);
 
                 const tr = tbody.createEl('tr', {
                     cls: isActive ? '' : 'agent-skill-disabled',
@@ -335,8 +353,20 @@ export class SkillsTab {
                 });
                 toggleContainer.addEventListener('click', () => {
                     this.plugin.settings.manualSkillToggles ??= {};
-                    const current = this.plugin.settings.manualSkillToggles[toggleKey] !== false;
-                    this.plugin.settings.manualSkillToggles[toggleKey] = !current;
+                    const map = this.plugin.settings.manualSkillToggles;
+                    const current = isSkillEnabled(map, identity);
+                    // Normalise the map to the one key this tab writes for the
+                    // skill. Older versions could leave the same decision under
+                    // a path *and* under the name; because the gate fails closed
+                    // on any `false`, a stale key would keep overriding the
+                    // switch the user just used (and make the dot flip while the
+                    // agent still sees the skill off).
+                    const staleKeys: string[] = [];
+                    for (const key of [skill.globalPath, skill.selfAuthored?.filePath, skill.name]) {
+                        if (key !== undefined && key !== toggleKey) staleKeys.push(key);
+                    }
+                    for (const key of staleKeys) delete map[key];
+                    map[toggleKey] = !current;
                     void this.plugin.saveSettings();
                     toggleContainer.toggleClass('is-enabled', !current);
                     dot.removeClass(current ? 'agent-skill-dot-on' : 'agent-skill-dot-off');

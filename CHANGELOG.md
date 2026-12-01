@@ -7,7 +7,42 @@ All notable changes to Vault Operator are documented here. Format follows
 ---
 
 
-## [Unreleased]
+## [1.0.4] - 2026-12-01
+
+### Changed
+
+- **Rebranded to Tbpedia Mobile Vault Operator.** The plugin now reports the
+  name `Tbpedia Mobile Vault Operator` and the id `Tbpedia-vault-operator`, so
+  that is what Obsidian shows in Settings and in Community Plugins. The id
+  change is breaking for existing installs: Obsidian finds a plugin by its
+  folder name, so `.obsidian/plugins/vault-operator/` has to become
+  `.obsidian/plugins/Tbpedia-vault-operator/`. Move the whole folder
+  (`main.js`, `manifest.json`, `styles.css`, `data.json`) and the settings and
+  API keys survive; installing fresh into a new folder starts with empty
+  settings. Disable the old copy first, or Obsidian will load both.
+
+- **Bundled skills now ship switched off.** `sandbox-environment`,
+  `vault-health-batch` and `vault-operator-guide` are still installed by the
+  materializer on first load, but they no longer enter `<available_skills>` and
+  `invoke_skill` refuses them until you switch them on in
+  **Settings > Customize > Skills**. The skill directory is part of the cached
+  system prompt and `invoke_skill` is reachable on the model's own initiative,
+  so a fresh install now starts with the three skills present but inert and
+  the first use is a decision instead of a default. Typing `/vault-operator-guide`
+  (or any of the three) in chat still works, because that is an explicit
+  request by name. Vaults upgrading into this version get the new default too
+  if they never touched a switch: an explicit on or off you already set in the
+  Skills tab still counts.
+
+### Fixed
+
+- **The Skills-tab dot and the agent's view of a skill can no longer disagree.**
+  The table read the switch with `!== false` while the prompt builders and the
+  skill tools went through `skillToggleGate`, and bundled skills were keyed by
+  a folder path in one place and by name in the other. The tab now reads the
+  same predicate the agent uses, and writes a bundled skill's switch under its
+  name, clearing any path-keyed decision left over from the old layout so the
+  toggle actually takes effect.
 
 ## [3.6.1] - 2026-08-16
 
